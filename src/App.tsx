@@ -16,6 +16,10 @@ import {
   X,
 } from 'lucide-react';
 
+function productPath(product: Product) {
+  return '/product/' + encodeURIComponent(product.id);
+}
+
 type Settings = {
   brand: string;
   tagline: string;
@@ -263,7 +267,7 @@ function App() {
   const cartCount = cart.reduce((sum, item) => sum + item.qty, 0);
   const cartTotal = cart.reduce((sum, item) => sum + effectivePrice(item.product) * item.qty, 0);
 
-  const productLink = (p: Product) => 'https://reborncollections.com/product/' + encodeURIComponent(p.id);
+  const productLink = (p: Product) => 'https://reborncollections.com' + productPath(p);
 
   async function shareProduct(p: Product) {
     const url = productLink(p);
@@ -426,7 +430,7 @@ function App() {
               <div><small>{settings.comboSaleEyebrow}</small><h2>{settings.comboSaleTitle}</h2><p>{settings.comboSaleText}</p></div>
               <div className='newArrivalActions'><button onClick={() => { location.hash = '#promo/combo-sales'; setComboSaleOnly(true); }}>Shop Combo Sales</button></div>
             </div>
-            <div className='grid'>{comboSales.slice(0, 4).map((p) => <article key={p.id}><button className='photo' onClick={() => openProduct(p)}><img src={p.image} alt={p.name} loading="lazy" decoding="async" width="640" height="800" onError={(event) => { const img = event.currentTarget; img.onerror = null; img.src = '/reborn-logo.svg'; }} /><span>COMBO SALE</span></button><div className='info'><small>{p.category}</small><h3><a href={'/product/' + encodeURIComponent(p.id)}>{p.name}</a></h3><div><b>{money(effectivePrice(p))}</b><em>Promo bundle</em></div><div className='cardActions'><button onClick={() => openProduct(p)}>View</button><button onClick={() => shareProduct(p)}><Share2 size={15} /> Share</button><button onClick={() => addToCart(p, p.sizes?.[0])}><ShoppingCart size={15} /> Add</button></div></div></article>)}</div>
+            <div className='grid'>{comboSales.slice(0, 4).map((p) => <article key={p.id}><a className='photo' href={productPath(p)}><img src={p.image} alt={p.name} loading="lazy" decoding="async" width="640" height="800" onError={(event) => { const img = event.currentTarget; img.onerror = null; img.src = '/reborn-logo.svg'; }} /><span>COMBO SALE</span></a><div className='info'><small>{p.category}</small><h3><a href={productPath(p)}>{p.name}</a></h3><div><b>{money(effectivePrice(p))}</b><em>Promo bundle</em></div><div className='cardActions'><button onClick={() => openProduct(p)}>Quick view</button><button onClick={() => shareProduct(p)}><Share2 size={15} /> Share</button><button onClick={() => addToCart(p, p.sizes?.[0])}><ShoppingCart size={15} /> Add</button></div></div></article>)}</div>
           </section>
         )}
         <div className='shopHead'>
@@ -524,6 +528,7 @@ function App() {
                 </label>
               )}
               <div className='productActions'>
+                <a href={productPath(selected)}>Open product page</a>
                 <button onClick={() => shareProduct(selected)}><Share2 size={18} /> Share link</button><button onClick={() => shareProductPhoto(selected)}><Share2 size={18} /> Share photo + link</button>
                 <button onClick={() => { const url = productLink(selected); navigator.clipboard?.writeText(url).then(() => window.alert('Product link copied!')).catch(() => window.prompt('Copy product link:', url)); }}><Copy size={18} /> Copy link</button>
                 <button className='addCart' onClick={() => addToCart(selected, selectedSize || undefined)}><ShoppingCart size={18} /> Add to cart</button>
@@ -593,14 +598,14 @@ function ProductGrid({
     <div className='catalogueResults'><div className='grid'>
       {list.slice(0, visibleCount).map((p) => (
         <article key={p.id}>
-          <button className='photo' onClick={() => open(p)}><img src={p.image} alt={p.name} loading="lazy" decoding="async" onError={(event) => { const img = event.currentTarget; img.onerror = null; img.src = '/reborn-logo.svg'; }} />{p.badge && <span>{p.badge}</span>}</button>
+          <a className='photo' href={productPath(p)}><img src={p.image} alt={p.name} loading="lazy" decoding="async" onError={(event) => { const img = event.currentTarget; img.onerror = null; img.src = '/reborn-logo.svg'; }} />{p.badge && <span>{p.badge}</span>}</a>
           <div className='info'>
             <small>{p.brand || 'REBORN'} · {p.category}{p.subcategory ? ' · ' + p.subcategory : ''}</small>
-            <h3><a href={'/product/' + encodeURIComponent(p.id)}>{p.name}</a></h3>
+            <h3><a href={productPath(p)}>{p.name}</a></h3>
             <div><b>{money(effectivePrice(p))}</b>{p.wholesalePrice > 0 && <em>Wholesale {money(p.wholesalePrice)}</em>}</div>
             <div className='sizeLine'>{(p.sizes || []).slice(0, 6).map((s) => <span key={s}>{s}</span>)}{(p.colors || []).slice(0, 3).map((c) => <span key={c}>{c}</span>)}</div>
             <div className='cardActions'>
-              <button onClick={() => open(p)}>View</button><button onClick={() => shareProduct(p)}><Share2 size={15} /> Share</button>
+              <button onClick={() => open(p)}>Quick view</button><button onClick={() => shareProduct(p)}><Share2 size={15} /> Share</button>
               <button onClick={() => add(p, p.sizes?.[0])}><ShoppingCart size={15} /> Add</button>
             </div>
           </div>
